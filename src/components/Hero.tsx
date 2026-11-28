@@ -1,5 +1,6 @@
-import React from 'react';
-import { ArrowRight, Play, Sparkles, CheckCircle2, Shield, Zap } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowRight, Play, CheckCircle2, Shield, Zap, Camera } from 'lucide-react';
+import { ProfilePhotoUploader } from './ProfilePhotoUploader';
 
 interface HeroProps {
   onOpenAiModal: () => void;
@@ -7,6 +8,22 @@ interface HeroProps {
 }
 
 export const Hero: React.FC<HeroProps> = ({ onOpenAiModal, onOpenDemo }) => {
+  const [isPhotoModalOpen, setIsPhotoModalOpen] = useState(false);
+  const [founderPhoto, setFounderPhoto] = useState<string>(() => {
+    return localStorage.getItem('nexusflow_founder_photo') || '/public/assets/aistudio/Screenshot_20261128_211600_83e57578.jpg';
+  });
+
+  useEffect(() => {
+    if (!localStorage.getItem('nexusflow_founder_photo')) {
+      localStorage.setItem('nexusflow_founder_photo', '/public/assets/aistudio/Screenshot_20261128_211600_83e57578.jpg');
+    }
+    const handleStorage = () => {
+      setFounderPhoto(localStorage.getItem('nexusflow_founder_photo') || '/public/assets/aistudio/Screenshot_20261128_211600_83e57578.jpg');
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
   return (
     <section className="relative pt-20 pb-24 overflow-hidden bg-radial-gradient">
       {/* Background Glow Elements */}
@@ -15,10 +32,23 @@ export const Hero: React.FC<HeroProps> = ({ onOpenAiModal, onOpenDemo }) => {
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         <div className="text-center max-w-4xl mx-auto space-y-8">
-          {/* Professional Architect Badge */}
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 text-xs font-medium text-slate-300 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Architected & Directed by <strong className="text-white font-semibold">Atharv Nandkishor Bhanuse</strong></span>
+          {/* Owner / Founder Badge with Professional Photo */}
+          <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-slate-900/90 border border-slate-800 text-xs font-medium text-slate-300 shadow-sm">
+            <button 
+              onClick={() => setIsPhotoModalOpen(true)}
+              className="w-9 h-9 rounded-full overflow-hidden border-2 border-indigo-500/80 flex items-center justify-center bg-slate-950 relative group shrink-0 shadow-lg"
+              title="Click to change your founder photo"
+            >
+              {founderPhoto ? (
+                <img src={founderPhoto} alt="Atharv Nandkishor Bhanuse" className="w-full h-full object-cover" />
+              ) : (
+                <Camera className="w-3.5 h-3.5 text-indigo-400 group-hover:scale-110 transition-transform" />
+              )}
+            </button>
+            <span className="flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span>Founded & Owned by <strong className="text-white font-semibold">Atharv Nandkishor Bhanuse</strong></span>
+            </span>
           </div>
 
           {/* Main Headline */}
@@ -83,12 +113,18 @@ export const Hero: React.FC<HeroProps> = ({ onOpenAiModal, onOpenDemo }) => {
               <div className="w-3 h-3 rounded-full bg-emerald-400 animate-ping" />
               <div>
                 <p className="text-xs font-semibold text-white">Live Workflow Engine Active</p>
-                <p className="text-[11px] text-slate-400">Managed by Atharv Nandkishor Bhanuse</p>
+                <p className="text-[11px] text-slate-400">Owner & Founder: Atharv Nandkishor Bhanuse</p>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <ProfilePhotoUploader 
+        isOpen={isPhotoModalOpen}
+        onClose={() => setIsPhotoModalOpen(false)}
+        onPhotoUpdated={(url) => setFounderPhoto(url)}
+      />
     </section>
   );
 };

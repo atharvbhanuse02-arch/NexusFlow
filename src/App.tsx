@@ -3,6 +3,8 @@ import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { ValueProps } from './components/ValueProps';
 import { Features } from './components/Features';
+import { OwnerShowcase } from './components/OwnerShowcase';
+import { JobWorkspace } from './components/JobWorkspace';
 import { AiStudioHub } from './components/AiStudioHub';
 import { GrowthChart } from './components/GrowthChart';
 import { DownloadSection } from './components/DownloadSection';
@@ -32,7 +34,9 @@ export default function App() {
           onOpenDemo={() => setIsDemoModalOpen(true)}
         />
         <ValueProps />
+        <OwnerShowcase />
         <Features />
+        <JobWorkspace />
         <AiStudioHub />
         <GrowthChart />
         <DownloadSection />
